@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/">
+        <file>justizia.png</file>
+        <file>icon.png</file>
+        <file>tags.txt</file>
+    </qresource>
+</RCC>
