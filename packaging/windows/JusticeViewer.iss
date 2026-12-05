@@ -18,7 +18,13 @@ AppVersion={#AppVersion}
 AppPublisher=JusticeViewer
 DefaultDirName={autopf}\JusticeViewer
 DefaultGroupName=JusticeViewer
-DisableProgramGroupPage=yes
+; Alle üblichen Seiten zeigen: Sprache, Begrüßung, Zielordner, Startmenü-Ordner, Aufgaben, Zusammenfassung.
+DisableWelcomePage=no
+DisableDirPage=no
+DisableProgramGroupPage=no
+AllowNoIcons=yes
+ShowLanguageDialog=yes
+UsePreviousLanguage=no
 UninstallDisplayIcon={app}\JusticeViewer.exe
 SetupIconFile=..\..\resources\icon.ico
 OutputDir=..\..\dist
@@ -35,6 +41,7 @@ CloseApplications=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -43,7 +50,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\JusticeViewer"; Filename: "{app}\JusticeViewer.exe"
+Name: "{group}\JusticeViewer"; Filename: "{app}\JusticeViewer.exe"
+Name: "{group}\{cm:UninstallProgram,JusticeViewer}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\JusticeViewer"; Filename: "{app}\JusticeViewer.exe"; Tasks: desktopicon
 
 [Run]
