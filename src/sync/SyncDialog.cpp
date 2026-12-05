@@ -743,7 +743,9 @@ void SyncDialog::fillTree()
 
         // "All: …" setzt die Aktion für die ganze Gruppe.
         auto *holder = new QWidget(m_tree);
-        holder->setStyleSheet(QStringLiteral("background: transparent;"));
+        // Mit Namen eingegrenzt, damit die Angabe nicht auf Kinder (Knopf, Menü) durchschlägt.
+        holder->setObjectName(QStringLiteral("syncGroupHolder"));
+        holder->setStyleSheet(QStringLiteral("#syncGroupHolder { background: transparent; }"));
         auto *holderLayout = new QHBoxLayout(holder);
         holderLayout->setContentsMargins(6, 7, 10, 8);
         auto *button = new GroupButton(holder);
