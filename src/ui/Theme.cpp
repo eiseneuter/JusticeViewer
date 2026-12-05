@@ -452,6 +452,10 @@ void styleMenu(QMenu *menu)
     menu->setWindowFlag(Qt::FramelessWindowHint, true);
     menu->setWindowFlag(Qt::NoDropShadowWindowHint, true);
     menu->setAttribute(Qt::WA_TranslucentBackground, true);
+    // Eigenes Stylesheet: sonst erbt das Menü Angaben seines Elternteils (etwa "background: transparent")
+    // und stünde ohne Hintergrund über dem, was darunter liegt.
+    if (menu->styleSheet().isEmpty())
+        menu->setStyleSheet(menuStyle());
 }
 
 QString subControlStyle(const QString &textColor, int fontSize)
