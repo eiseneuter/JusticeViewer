@@ -30,6 +30,7 @@
 #include <QPlainTextEdit>
 #include <QPropertyAnimation>
 #include <QPushButton>
+#include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QShortcut>
@@ -1066,6 +1067,14 @@ void MainWindow::setRightPaneVisible(bool visible)
         // Der Listenbereich behält exakt Breite und Höhe; das Fenster wird nur rechts abgeschnitten.
         const QMargins margins = centralWidget()->layout()->contentsMargins();
         m_collapsedGeometry = QRect(pos(), QSize(m_leftPane->width() + margins.left() + margins.right(), height()));
+#ifdef Q_OS_WIN
+        // Ein maximiertes Fenster ragt unter Windows mit seinem Rahmen über den Bildschirmrand hinaus;
+        // an derselben Stelle wäre die Titelleiste des verkleinerten Fensters oben angeschnitten.
+        if (m_wasMaximized && screen()) {
+            const QRect available = screen()->availableGeometry();
+            m_collapsedGeometry.moveTopLeft(QPoint(qMax(pos().x(), available.left()), qMax(pos().y(), available.top())));
+        }
+#endif
         m_rightPane->hide();
         // Die Mindestbreite des Fensters stammt noch von der rechten Seite; erst auffrischen, dann schrumpfen.
         m_splitter->updateGeometry();

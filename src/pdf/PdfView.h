@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QAbstractScrollArea>
+#include <QFile>
 #include <QHash>
 #include <QImage>
 #include <QList>
@@ -120,6 +121,11 @@ private:
     void onSearchModelChanged();
 
     QPdfDocument *m_doc = nullptr;
+#ifdef Q_OS_WIN
+    // QPdfDocument::close() lässt eine von load(Pfad) selbst geöffnete Datei offen. Unter Windows
+    // ließe sie sich dann weder umbenennen noch löschen, deshalb öffnet und schließt die Ansicht sie selbst.
+    QFile m_file;
+#endif
     QPdfSearchModel *m_search = nullptr;
     QString m_path;
     QList<PageSlot> m_pages;

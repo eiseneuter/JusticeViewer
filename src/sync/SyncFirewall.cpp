@@ -178,12 +178,20 @@ void Opener::open(const Status &status)
         script += QStringLiteral("netsh advfirewall firewall delete rule name=\"%1\" >nul 2>&1 & ").arg(name);
     script += status.commands.join(QStringLiteral(" && "));
     const std::wstring parameters = (QStringLiteral("/c ") + script).toStdWString();
+    // Erhöht läuft nur die cmd.exe aus dem Systemordner, nie eine gleichnamige Datei von anderswo.
+    wchar_t systemDir[MAX_PATH] = {};
+    const UINT systemDirLength = GetSystemDirectoryW(systemDir, MAX_PATH);
+    if (systemDirLength == 0 || systemDirLength >= MAX_PATH) {
+        report(false, QStringLiteral("The firewall rule could not be added (error %1).").arg(GetLastError()));
+        return;
+    }
+    const std::wstring shell = std::wstring(systemDir) + L"\\cmd.exe";
     SHELLEXECUTEINFOW info;
     ZeroMemory(&info, sizeof(info));
     info.cbSize = sizeof(info);
     info.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
     info.lpVerb = L"runas";
-    info.lpFile = L"cmd.exe";
+    info.lpFile = shell.c_str();
     info.lpParameters = parameters.c_str();
     info.nShow = SW_HIDE;
     if (!ShellExecuteExW(&info) || !info.hProcess) {

@@ -78,7 +78,16 @@ PdfView::PdfView(QWidget *parent) : QAbstractScrollArea(parent)
     connect(m_search, &QAbstractItemModel::modelReset, this, changed);
 }
 
+#ifdef Q_OS_WIN
+PdfView::~PdfView()
+{
+    // Das Dokument liest aus m_file und muss deshalb vor dieser Datei schließen.
+    if (m_doc->status() != QPdfDocument::Status::Null)
+        m_doc->close();
+}
+#else
 PdfView::~PdfView() = default;
+#endif
 
 bool PdfView::isLoaded() const { return m_doc->status() == QPdfDocument::Status::Ready; }
 int PdfView::pageCount() const { return isLoaded() ? m_doc->pageCount() : 0; }
@@ -89,9 +98,19 @@ bool PdfView::load(const QString &path)
     closeDocument();
     if (path.isEmpty())
         return false;
+#ifdef Q_OS_WIN
+    m_file.setFileName(path);
+    if (m_file.open(QIODevice::ReadOnly))
+        m_doc->load(&m_file);
+    const auto err = m_file.isOpen() ? m_doc->error() : QPdfDocument::Error::FileNotFound;
+#else
     const auto err = m_doc->load(path);
+#endif
     if (err != QPdfDocument::Error::None || !isLoaded()) {
         m_doc->close();
+#ifdef Q_OS_WIN
+        m_file.close();
+#endif
         emit documentChanged();
         return false;
     }
@@ -123,6 +142,9 @@ void PdfView::closeDocument()
     m_search->setSearchString(QString());
     if (m_doc->status() != QPdfDocument::Status::Null)
         m_doc->close();
+#ifdef Q_OS_WIN
+    m_file.close();
+#endif
     m_path.clear();
     updateScrollBars();
     viewport()->update();

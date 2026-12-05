@@ -1486,7 +1486,7 @@ void ImportDropZone::paintEvent(QPaintEvent *)
         theme::paintPlaceholder(&painter, rect(), QStringLiteral("Drag & Drop Files Here to Import"));
 
     if (m_isActive) {
-        QPen pen(QColor(theme::kAccent));
+        QPen pen{QColor(theme::kAccent)};   // geschweift: MSVC liest die runde Form als Funktionsdeklaration
         pen.setStyle(Qt::DashLine);
         pen.setWidth(2);
         painter.setPen(pen);
