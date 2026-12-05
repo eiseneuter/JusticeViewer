@@ -137,7 +137,13 @@ echo "Höchste verlangte glibc-Version: $worst"
 # --- 6. AppImage schnüren (appimagetool direkt; ein zweiter linuxdeploy-Lauf würde
 #        die in Schritt 4 bewusst weggelassenen Bibliotheken doch noch einsammeln)
 OUTPUT=JusticeViewer-x86_64.AppImage
-ARCH=x86_64 appimagetool --no-appstream --runtime-file /opt/appimage-runtime-x86_64 \
-    "$APPDIR" "/work/$OUTPUT"
-cp "/work/$OUTPUT" /out/
+# Aktualisierungsangabe: verweist auf die .zsync-Datei des jeweils neuesten GitHub-Release;
+# appimagetool legt die passende .zsync-Datei neben das AppImage.
+UPDATE="gh-releases-zsync|eiseneuter|JusticeViewer|latest|JusticeViewer-x86_64.AppImage.zsync"
+( cd /work && rm -f "$OUTPUT" "$OUTPUT.zsync" \
+  && ARCH=x86_64 appimagetool --no-appstream --runtime-file /opt/appimage-runtime-x86_64 \
+       -u "$UPDATE" "$APPDIR" "$OUTPUT" )
+# Erst unter anderem Namen ablegen und dann umbenennen: so klappt es auch, wenn das alte gerade läuft.
+cp "/work/$OUTPUT" "/out/.$OUTPUT.neu" && mv "/out/.$OUTPUT.neu" "/out/$OUTPUT"
+cp "/work/$OUTPUT.zsync" /out/
 echo "Fertig: /out/$OUTPUT"
