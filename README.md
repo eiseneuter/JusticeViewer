@@ -29,7 +29,7 @@ Justice Viewer 2.0 is a complete rewrite of the Python/PyQt version in C++ with 
 - Faster start.
 - Sync between two computers (see above).
 - Light and dark design, switchable with one button.
-- Unobtrusive notices that fade out instead of confirmation windows.
+- Unobtrusive notices in the corner instead of confirmation windows.
 - Full keyboard operation: a consistent tab order and a clearly visible focus frame, also on the default button in dialogs.
 - A calmer document list with type badges and a warning symbol for documents without text.
 - Collapsing the preview (eye button or F4) leaves the list exactly where and as large as it was.
