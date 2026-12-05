@@ -63,11 +63,17 @@ RUN cd /opt \
  && printf '#!/bin/sh\nexec /opt/linuxdeploy/plugins/linuxdeploy-plugin-appimage/appimagetool-prefix/AppRun "$@"\n' \
         > /usr/local/bin/appimagetool && chmod +x /usr/local/bin/appimagetool
 
-# Startteil des AppImage (statisch gebunden, braucht auf dem Zielrechner kein libfuse2).
-# Fest hinterlegt, damit appimagetool beim Schnüren nichts aus dem Netz holt.
-ARG RUNTIME_VERSION=20251108
+# Startteil des AppImage: uruntime statt des üblichen type2-Startteils. Es hängt das Abbild
+# über FUSE ein, wenn das geht; fehlt FUSE (fusermount) auf dem Zielrechner, weicht es von
+# selbst aus (Namensräume bzw. Auspacken in einen Zwischenordner) – niemand muss
+# --appimage-extract-and-run kennen. URUNTIME_EXTRACT=2: Auspacken als Ausweg ohne Größengrenze.
+# Fest hinterlegt und geprüft, damit beim Schnüren nichts Ungeprüftes aus dem Netz kommt.
+ARG URUNTIME_VERSION=v0.8.5
+ARG URUNTIME_SHA256=95fcae18298788ee08e8fc29c4e33ac85dcd2b01fb631dda33d60b8ab8e5b4a5
 RUN curl -fsSLo /opt/appimage-runtime-x86_64 \
-        https://github.com/AppImage/type2-runtime/releases/download/${RUNTIME_VERSION}/runtime-x86_64
+        https://github.com/VHSgunzo/uruntime/releases/download/${URUNTIME_VERSION}/uruntime-appimage-squashfs-lite-x86_64 \
+ && echo "${URUNTIME_SHA256}  /opt/appimage-runtime-x86_64" | sha256sum -c - \
+ && sed -i 's|URUNTIME_EXTRACT=[0-9]|URUNTIME_EXTRACT=2|' /opt/appimage-runtime-x86_64
 
 COPY --from=qt /opt/qt/current /opt/qt
 ENV QT_DIR=/opt/qt OPENSSL_DIR=/opt/openssl

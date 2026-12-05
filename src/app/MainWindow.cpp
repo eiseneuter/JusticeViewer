@@ -16,6 +16,7 @@
 #include "ui/Theme.h"
 #include "ui/Widgets.h"
 
+#include <QFile>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDir>
@@ -1143,7 +1144,14 @@ void MainWindow::toggleColorScheme()
         return; // z. B. ungespeicherter Text und Abbruch
     QStringList arguments = QCoreApplication::arguments();
     arguments.removeFirst();
-    QProcess::startDetached(QCoreApplication::applicationFilePath(), arguments);
+    // Aus einem AppImage heraus die AppImage-Datei selbst neu starten: der Pfad des Programms liegt
+    // im eingehängten bzw. ausgepackten Abbild, und das verschwindet, wenn dieser Lauf endet.
+    QString program = QCoreApplication::applicationFilePath();
+    const QString appImage = qEnvironmentVariable("APPIMAGE");
+    const QString appDir = qEnvironmentVariable("APPDIR");
+    if (!appImage.isEmpty() && !appDir.isEmpty() && program.startsWith(appDir) && QFile::exists(appImage))
+        program = appImage;
+    QProcess::startDetached(program, arguments);
 }
 
 void MainWindow::showAbout()

@@ -105,8 +105,30 @@ bare_plugin wayland-shell-integration
 bare_plugin wayland-decoration-client
 bare_plugin wayland-graphics-integration-client
 
+# --- 4b. Startskript statt Verweis: libOpenGL.so.0 verlangt Qt, sie fehlt aber auf manchen
+#         Rechnern (unter Ubuntu das Paket libopengl0). Sie liegt deshalb als Reserve bei und
+#         wird nur benutzt, wenn der Rechner keine eigene hat. Der Ordner enthält nichts
+#         anderes, der Suchpfad schadet also auch Fremdprogrammen nicht.
+mkdir -p "$APPDIR/usr/lib-fallback"
+cp -L /usr/lib/x86_64-linux-gnu/libOpenGL.so.0 "$APPDIR/usr/lib-fallback/libOpenGL.so.0"
+rm -f "$APPDIR/AppRun"
+cat > "$APPDIR/AppRun" <<'APPRUN'
+#!/bin/sh
+HERE="$(dirname "$(readlink -f "$0")")"
+found=
+for d in /usr/lib/x86_64-linux-gnu /lib/x86_64-linux-gnu /usr/lib64 /lib64 /usr/lib /lib; do
+    [ -e "$d/libOpenGL.so.0" ] && found=1 && break
+done
+if [ -z "$found" ]; then
+    LD_LIBRARY_PATH="$HERE/usr/lib-fallback${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export LD_LIBRARY_PATH
+fi
+exec "$HERE/usr/bin/JusticeViewer" "$@"
+APPRUN
+chmod +x "$APPDIR/AppRun"
+
 # --- 5. Prüfen: nichts im Paket darf eine neuere glibc als 2.31 verlangen
-worst=$(find "$APPDIR" -type f \( -name '*.so*' -o -perm -u+x \) -exec objdump -T {} + 2>/dev/null \
+worst=$(find "$APPDIR" -type f ! -name AppRun \( -name '*.so*' -o -perm -u+x \) -exec objdump -T {} + 2>/dev/null \
         | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)
 echo "Höchste verlangte glibc-Version: $worst"
 [ "$(printf '%s\nGLIBC_2.31\n' "$worst" | sort -V | tail -1)" = "GLIBC_2.31" ] \
